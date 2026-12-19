@@ -7,7 +7,8 @@ name = "sankey-png"
 version = "1.0.0"
 description = "Draw the Sankey diagram of a sprint as a PNG."
 readme = "README.md"
-license = "GPL-3.0-only"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = ["pillow>=10.1"]
 

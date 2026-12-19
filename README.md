@@ -113,4 +113,8 @@ bash tutorial/build.sh       # same, plus the PDFs (Windows: Git Bash and Edge)
 ```
 
 The cases are in `tutorial/cases.mjs` and their texts in `tutorial/locales/`. Do not edit the `index*.html`
-files: they are generated. License: [GPL-3.0](LICENSE).
+files: they are generated.
+
+## License
+
+[MIT](LICENSE). The tutorial pages include [Bootstrap](https://getbootstrap.com/) 5.3.3 ([MIT](tutorial/vendor/bootstrap.LICENSE)).
