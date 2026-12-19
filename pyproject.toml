@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sankey-png"
+version = "1.0.0"
+description = "Draw the Sankey diagram of a sprint as a PNG."
+readme = "README.md"
+license = "GPL-3.0-only"
+requires-python = ">=3.12"
+dependencies = ["pillow>=10.1"]
+
+[project.scripts]
+sankey-png = "sankey_png:main"
+
+[tool.setuptools]
+py-modules = ["sankey_png"]

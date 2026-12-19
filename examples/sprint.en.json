@@ -1,0 +1,18 @@
+{
+  "title": "Sprint 42, team Alpha",
+  "language": "en",
+  "statuses": {
+    "To Do": "todo",
+    "In Progress": "in_progress",
+    "In Test": "in_progress",
+    "Done": "done"
+  },
+  "groups": [
+    {"entry": "To Do",       "origin": "planned", "outcome": "done",     "end": "Done",        "count": 8},
+    {"entry": "In Progress", "origin": "planned", "outcome": "done",     "end": "Done",        "count": 2},
+    {"entry": "To Do",       "origin": "planned", "outcome": "not_done", "end": "In Progress", "count": 3},
+    {"entry": "To Do",       "origin": "planned", "outcome": "removed",  "end": "To Do",       "count": 2},
+    {"entry": "To Do",       "origin": "added",   "outcome": "done",     "end": "Done",        "count": 3},
+    {"entry": "To Do",       "origin": "added",   "outcome": "not_done", "end": "In Test",     "count": 2}
+  ]
+}

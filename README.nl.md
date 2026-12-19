@@ -1,0 +1,117 @@
+# Sprint Sankey
+
+[English](README.md) | [Français](README.fr.md) | **Nederlands**
+
+Twee hulpmiddelen om een sprint in een Sankey-diagram te lezen:
+
+- **`sankey_png.py`**: een Python-module die het diagram van een sprint als PNG tekent;
+- **[`tutorial/`](tutorial/)**: 18 sprints om te diagnosticeren, voor scrum masters. Download een pdf
+  ([Nederlands](tutorial/sankey-tutorial.nl.pdf), [Engels](tutorial/sankey-tutorial.en.pdf),
+  [Frans](tutorial/sankey-tutorial.fr.pdf)) of open `tutorial/index.nl.html` in een browser, offline.
+
+![Voorbeeld](examples/sprint.nl.png)
+
+## Installatie
+
+Python 3.12 of nieuwer. De enige afhankelijkheid is Pillow.
+
+```
+pip install git+https://github.com/Foxugly/sankey
+```
+
+## Gebruik
+
+Op de opdrachtregel:
+
+```
+python -m sankey_png examples/sprint.nl.json -o sprint.png
+```
+
+In Python:
+
+```python
+from sankey_png import save_png
+
+save_png(
+    {
+        "title": "Sprint 42",
+        "language": "nl",
+        "statuses": {"To Do": "todo", "In Progress": "in_progress", "Done": "done"},
+        "groups": [
+            {"entry": "To Do", "origin": "planned", "outcome": "done", "end": "Done", "count": 8},
+            {"entry": "To Do", "origin": "added", "outcome": "not_done", "end": "In Progress", "count": 3},
+        ],
+    },
+    "sprint.png",
+)
+```
+
+`png_bytes(data)` geeft de PNG in het geheugen terug (HTTP-antwoord, PowerPoint) en `render(data)` de Pillow-afbeelding.
+
+## Invoer
+
+| Veld | Verplicht | Inhoud |
+|---|:--:|---|
+| `statuses` | ja | Alle gebruikte statussen, **in de volgorde van de workflow**, elk met zijn categorie: `todo`, `in_progress` of `done`. De categorie bepaalt de kleur, de volgorde bepaalt de plaats. |
+| `groups` | ja | De tickets, gegroepeerd per identiek traject (zie hieronder). |
+| `title` | nee | Titel boven het diagram. |
+| `language` | nee | Taal van de vaste teksten: `en` (standaard), `fr` of `nl`. |
+| `labels` | nee | Vaste teksten die u wilt vervangen (zie hieronder). |
+
+### Een groep
+
+Een groep bevat de tickets met dezelfde vier antwoorden:
+
+| Veld | Vraag | Waarden |
+|---|---|---|
+| `entry` | Wat was de status bij binnenkomst in de sprint? | een naam uit `statuses` |
+| `origin` | Gepland bij de start, of toegevoegd tijdens de sprint? | `planned`, `added` |
+| `outcome` | Hoe is het afgelopen? | `done`, `not_done`, `removed` |
+| `end` | Wat was de status aan het einde van de sprint? | een naam uit `statuses` |
+| `count` | Hoeveel tickets? | geheel getal ≥ 1; 1 indien afwezig |
+
+- De status bij binnenkomst is die bij de start van de sprint voor een gepland ticket, en die op het moment van toevoegen voor een toegevoegd ticket.
+- `removed` (uit de sprint gehaald) wordt bij ‘Niet afgerond’ getekend.
+- Zonder `count` kunt u één regel per ticket geven: identieke regels worden opgeteld.
+- De totalen worden berekend; geef ze niet op.
+
+### Vervangbare teksten (`labels`)
+
+| Sleutel | Standaardtekst in het Nederlands |
+|---|---|
+| `entry`, `origin`, `outcome`, `end` | Status bij binnenkomst, Herkomst, Resultaat, Status aan het einde |
+| `planned`, `added` | Gepland bij de start, Later toegevoegd |
+| `done`, `not_done` | Afgerond, Niet afgerond |
+
+## Opties
+
+| Python | Opdracht | Standaard | Effect |
+|---|---|---|---|
+| `width` | `--width` | 1040 | Breedte in punten; breder als de teksten niet passen. De hoogte is automatisch. |
+| `scale` | `--scale` | 2 | Pixels per punt: 1040 × 2 = 2080 pixels breed. |
+| `font` | `--font` | Segoe UI, anders DejaVu, Liberation of Arial | Pad naar een `.ttf`-bestand. |
+
+## Volledig voorbeeld
+
+[`examples/sprint.nl.json`](examples/sprint.nl.json) beschrijft 20 tickets en geeft de afbeelding hierboven. De
+eerste groep leest u als: ‘8 tickets binnengekomen in To Do, gepland bij de start, afgerond, aan het einde in Done’.
+
+## Fouten
+
+Ongeldige gegevens geven een `ValueError` die de foute groep noemt, en er wordt geen bestand geschreven:
+
+```
+Error: groups, item 3: end 'In Progres' is unknown, expected one of To Do, In Progress, In Test, Done
+```
+
+## Ontwikkeling
+
+```
+pip install -e .
+python -m unittest discover tests
+node tutorial/build.mjs      # controleert de cases en hun vertalingen, bouwt de drie pagina's opnieuw
+bash tutorial/build.sh       # idem, plus de pdf's (Windows: Git Bash en Edge)
+```
+
+De cases staan in `tutorial/cases.mjs` en hun teksten in `tutorial/locales/`. Wijzig de bestanden `index*.html`
+niet: ze worden gegenereerd. Licentie: [GPL-3.0](LICENSE).
