@@ -112,6 +112,33 @@ Een groep bevat de tickets met dezelfde vier antwoorden:
 [`examples/sprint.nl.json`](examples/sprint.nl.json) beschrijft 20 tickets en geeft de afbeeldingen hierboven. De
 eerste groep leest u als: ‘8 tickets binnengekomen in To Do, gepland bij de start, afgerond, aan het einde in Done’.
 
+## Een sprint uit Jira lezen
+
+[`examples/jira_sprint.py`](examples/jira_sprint.py) is een voorbeeld dat een sprint uit Jira leest en het
+JSON-bestand schrijft. Het leest alleen, en heeft niets anders nodig dan Python. 42 is de id van de sprint:
+
+```
+export JIRA_TOKEN=...
+export JIRA_EMAIL=me@example.com
+python examples/jira_sprint.py https://example.atlassian.net 42 -o sprint.json
+python -m sprint_charts sprint.json --chart matrix
+```
+
+- **Jira Cloud**: een API-token in `JIRA_TOKEN` en uw e-mailadres in `JIRA_EMAIL`.
+- **Jira Data Center**: een persoonlijk toegangstoken in `JIRA_TOKEN`, zonder `JIRA_EMAIL`.
+
+De JQL kiest de kandidaat-tickets; de geschiedenis van elk ticket vertelt daarna of het in de sprint zat, sinds
+wanneer en met welke status. Standaard is dat `sprint = 42`, zonder subtaken. **Die JQL vindt de tickets niet die uit
+de sprint zijn gehaald**: geef een ruimere op om ook die te krijgen.
+
+```
+--jql "project = ABC AND updated >= 2026-12-01 AND issuetype in standardIssueTypes()"
+```
+
+- Een ticket is afgerond als zijn status aan het einde van de sprint in de categorie ‘Done’ van Jira zit. Het
+  sprintrapport van Jira kijkt naar de laatste kolom van het bord: de twee kunnen dus verschillen.
+- Tickets die al afgerond waren toen ze in de sprint kwamen, worden weggelaten.
+
 ## Fouten
 
 Ongeldige gegevens geven een `ValueError` die de foute groep noemt, en er wordt geen bestand geschreven:
