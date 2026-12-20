@@ -111,6 +111,24 @@ function buildPage(language) {
     return `<div class="sankey"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ui.diagram)}, ${ui.tickets(total)}"><defs>${defs}</defs>${paths}${rects}${headings}</svg></div>`;
   }
 
+  // Entry statuses in rows, end statuses in columns, as sprint_charts.py draws them.
+  function matrix(groups) {
+    const used = Object.keys(STATUSES).filter((k) => groups.some((g) => g[0] === k || g[3] === k));
+    const count = (entry, end) => sum(groups, (g) => (!entry || g[0] === entry) && (!end || g[3] === end));
+    const largest = Math.max(...used.flatMap((a) => used.map((b) => count(a, b))));
+    const cell = (entry, end) => {
+      const n = count(entry, end), diagonal = entry === end;
+      const rgb = diagonal && entry !== "DN" ? "200,71,90" : "46,157,91";
+      return `<td${diagonal ? ' class="diagonal"' : ""}${n ? ` style="background:rgba(${rgb},${(0.15 + (0.6 * n) / largest).toFixed(2)})"` : ""}>${n || '<span class="text-secondary">·</span>'}</td>`;
+    };
+    const name = (k) => esc(STATUSES[k][0]);
+    return `<div class="table-responsive"><table class="matrix"><caption>${esc(ui.matrix)}</caption>
+<thead><tr><th rowspan="2" scope="col">${esc(ui.headings[0])}</th><th colspan="${used.length}" scope="colgroup">${esc(ui.headings[3])}</th><th rowspan="2" class="total" scope="col">${esc(ui.sum)}</th></tr>
+<tr>${used.map((k) => `<th scope="col" class="status">${name(k)}</th>`).join("")}</tr></thead>
+<tbody>${used.map((a) => `<tr><th scope="row" class="status">${name(a)}</th>${used.map((b) => cell(a, b)).join("")}<td class="total">${count(a)}</td></tr>`).join("")}
+<tr class="total"><th scope="row">${esc(ui.sum)}</th>${used.map((b) => `<td>${count(null, b)}</td>`).join("")}<td>${sum(groups)}</td></tr></tbody></table></div>`;
+  }
+
   const table = (groups) => `<details class="screen-only small mt-2"><summary>${esc(ui.showTable)}</summary>
 <table class="table table-sm mt-2 mb-0"><thead><tr><th>${ui.from}</th><th>${ui.to}</th><th class="text-end">${ui.count}</th></tr></thead><tbody>${
     flowsOf(groups).map((f) => `<tr><td>${esc(label(f.c, f.a))}</td><td>${esc(label(f.c + 1, f.b))}</td><td class="text-end">${f.n}</td></tr>`).join("")
@@ -129,6 +147,7 @@ function buildPage(language) {
 ${sankey(c.groups, n)}
 <p class="small text-secondary mb-0">${esc(ui.total(sum(c.groups), sum(c.groups, (g) => g[2] === "r")))}</p>
 ${table(c.groups)}
+${matrix(c.groups)}
 <div class="print-only mt-2"><strong>${esc(ui.diagnosis)}${colon}</strong><div class="write-line"></div><div class="write-line"></div></div>
 <div class="screen-only mt-3"><label class="form-label fw-semibold" for="answer-${n}">${esc(ui.question)}</label>
 <textarea class="form-control" id="answer-${n}" rows="3" placeholder="${esc(ui.placeholder)}"></textarea>
@@ -153,6 +172,7 @@ ${grade("yes", "success")}${grade("partly", "secondary")}${grade("no", "danger")
 <h1 class="h3">${esc(ui.pageTitle)}</h1>
 <p>${esc(ui.intro.lead(CASES.length))}</p>
 ${sankey(EXAMPLE, "intro")}
+<div class="row"><div class="col-md-7">${matrix(EXAMPLE)}</div><div class="col-md-5"><h2 class="h5 mt-3">${esc(ui.intro.matrixTitle)}</h2><p class="mb-0">${esc(ui.intro.matrix)}</p></div></div>
 <div class="row"><div class="col-md-6"><h2 class="h5 mt-3">${esc(ui.intro.columnsTitle)}</h2>${points("ol", ui.intro.columns)}
 <p class="mt-2 mb-0">${esc(ui.intro.statuses)}</p></div>
 <div class="col-md-6"><h2 class="h5 mt-3">${esc(ui.intro.methodTitle)}</h2>${points("ol", ui.intro.method)}</div></div>
@@ -168,7 +188,7 @@ ${sankey(EXAMPLE, "intro")}
 <style>${read("vendor/bootstrap.min.css").replace(/\/\*# sourceMappingURL.*?\*\//, "")}</style>
 <style>${read("style.css")}</style></head><body>
 <header class="screen-only bg-white border-bottom mb-4"><div class="container-xl py-3 d-flex flex-wrap gap-2 align-items-center justify-content-between">
-<a class="h5 mb-0 text-decoration-none text-body" href="#intro">${esc(ui.pageTitle)}</a>
+<!--site--><a class="h5 mb-0 text-decoration-none text-body" href="#intro">${esc(ui.pageTitle)}</a>
 <div class="d-flex flex-wrap gap-2"><div class="btn-group">${languages}</div><button type="button" class="btn btn-outline-secondary btn-sm" id="clear">${esc(ui.clear)}</button><button type="button" class="btn btn-outline-primary btn-sm" id="print">${esc(ui.print)}</button></div></div></header>
 <div class="container-xl"><div class="row"><aside class="col-lg-3 mb-3"><div id="sidebar"><p class="small mb-1" id="score"></p><div class="progress mb-3" style="height:6px"><div class="progress-bar" id="score-bar"></div></div>
 <nav class="list-group" id="menu" aria-label="${esc(ui.menu)}"><a class="list-group-item list-group-item-action py-1" href="#intro">${esc(ui.introduction)}</a>${

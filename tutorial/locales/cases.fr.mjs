@@ -186,12 +186,13 @@ export default {
       "14 des 24 tickets prévus entrent en « To Analyse ».",
       "7 tickets finissent en « To Analyse ».",
       "11 tickets terminés sur 24 (46 %), sans aucun ajout.",
+      "La matrice : 9 des 10 tickets entrés en « To Do » sont terminés, contre 2 des 14 entrés en « To Analyse ».",
     ],
     suggests: [
-      "Les tickets prêts se terminent bien, les autres peu. Pour le confirmer, il faut la liste des tickets : le diagramme mélange les deux au milieu.",
+      "La préparation fait la différence : les tickets prêts se terminent bien, les autres peu.",
     ],
     check: [
-      "Le statut de départ des tickets terminés.",
+      "Les deux groupes étaient-ils comparables, en taille et en difficulté ?",
       "Ce qui manque : une règle métier, une maquette, une décision ?",
     ],
     context: "Le backlog n'avait pas été affiné depuis un mois. L'équipe a accepté des titres sans contenu, en comptant les préciser pendant le sprint. Les réponses ont tardé.",
@@ -213,7 +214,7 @@ export default {
     title: "Rien ne bouge : l'équipe était ailleurs",
     proves: [
       "2 tickets terminés sur 20 (10 %).",
-      "Chaque statut a le même effectif à la fin qu'à l'entrée, sauf « To Do », qui passe de 13 à 11.",
+      "La matrice : 18 des 20 tickets sont sur la diagonale, avec le même statut à la fin qu'à l'entrée.",
       "Aucun ajout enregistré.",
     ],
     suggests: [
@@ -301,9 +302,9 @@ export default {
       "14 des 22 tickets prévus étaient déjà commencés au démarrage.",
       "12 tickets terminés sur 22 (55 %).",
       "6 tickets finissent en « To Do », sans aucun ajout.",
+      "La matrice : 10 des 12 tickets terminés étaient déjà commencés ; sur les 8 entrés en « To Do », seulement 2 sont terminés.",
     ],
     suggests: [
-      "L'équipe a surtout fini l'ancien ; le nouveau a peu avancé.",
       "Le report risque de se reproduire au sprint suivant.",
     ],
     check: [
@@ -419,14 +420,14 @@ export default {
     proves: [
       "16 tickets terminés sur 21 (76 %).",
       "13 tickets entrent déjà en « In Test » ou « Waiting for acceptance ».",
-      "7 tickets seulement entrent en « To Do » : au moins 9 des 16 tickets terminés étaient donc déjà commencés.",
+      "La matrice : 14 des 16 tickets terminés étaient déjà commencés ; sur les 7 entrés en « To Do », seulement 2 sont terminés.",
     ],
     suggests: [
       "Le taux mesure surtout la fin du travail du sprint précédent.",
     ],
     check: [
-      "La liste des tickets terminés avec leur statut d'entrée.",
-      "Le taux calculé sur les seuls tickets entrés en « To Do ».",
+      "Ces tickets étaient-ils bien dans le sprint précédent ?",
+      "La date à laquelle ils ont été terminés : dans les premiers jours ?",
     ],
     context: "Beaucoup de tickets avaient manqué de peu la fin du sprint précédent. Ils ont été terminés en deux jours et comptés ici. Sur les 7 tickets neufs, 2 seulement sont arrivés au bout.",
     questions: [
@@ -505,7 +506,7 @@ export default {
     hint: "Il y a plus d'un problème. Lisez les colonnes l'une après l'autre et notez un constat pour chacune.",
     title: "Plusieurs problèmes à la fois",
     proves: [
-      "Entrée : 4 tickets arrivent en « To Analyse », et 4 finissent dans ce statut.",
+      "Entrée : 4 tickets arrivent en « To Analyse », et 4 finissent dans ce statut. La matrice montre que ce sont les mêmes.",
       "Origine : 9 ajouts sur 29 tickets (31 %). 6 ajouts sont terminés, contre 6 tickets prévus sur 20.",
       "Sortie : 8 des 17 tickets non terminés finissent en « In Test ».",
     ],

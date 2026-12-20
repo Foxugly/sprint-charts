@@ -5,7 +5,7 @@
 Twee hulpmiddelen om een sprint in een grafiek te lezen:
 
 - **`sprint_charts.py`**: een Python-module die een sprint als PNG tekent, als Sankey-diagram of als statusmatrix;
-- **[`tutorial/`](tutorial/)**: 18 sprints om te diagnosticeren aan de hand van hun Sankey-diagram, voor scrum masters. Download een pdf
+- **[`tutorial/`](tutorial/)**: 18 sprints om te diagnosticeren aan de hand van beide grafieken, voor scrum masters. Download een pdf
   ([Nederlands](tutorial/sankey-tutorial.nl.pdf), [Engels](tutorial/sankey-tutorial.en.pdf),
   [Frans](tutorial/sankey-tutorial.fr.pdf)) of open `tutorial/index.nl.html` in een browser, offline.
 
@@ -154,6 +154,7 @@ pip install -e .
 python -m unittest discover tests
 node tutorial/build.mjs      # controleert de cases en hun vertalingen, bouwt de drie pagina's opnieuw
 bash tutorial/build.sh       # idem, plus de pdf's (Windows: Git Bash en Edge)
+(cd site && npm ci && npm run build)   # de website, in _site/
 ```
 
 De cases staan in `tutorial/cases.mjs` en hun teksten in `tutorial/locales/`. Wijzig de bestanden `index*.html`

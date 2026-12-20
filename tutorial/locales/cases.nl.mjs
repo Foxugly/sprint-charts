@@ -186,12 +186,13 @@ export default {
       "14 van de 24 geplande tickets komen binnen in ‘To Analyse’.",
       "7 tickets eindigen in ‘To Analyse’.",
       "11 van de 24 tickets afgerond (46%), zonder enige toevoeging.",
+      "De matrix: 9 van de 10 tickets die binnenkwamen in ‘To Do’ zijn afgerond, tegenover 2 van de 14 uit ‘To Analyse’.",
     ],
     suggests: [
-      "De tickets die klaar waren, worden goed afgerond, de andere zelden. Om dat te bevestigen is de lijst van tickets nodig: het diagram vermengt de twee in het midden.",
+      "De voorbereiding maakt het verschil: de tickets die klaar waren, worden goed afgerond, de andere zelden.",
     ],
     check: [
-      "De beginstatus van de afgeronde tickets.",
+      "Waren de twee groepen vergelijkbaar, in omvang en in moeilijkheid?",
       "Wat er ontbreekt: een bedrijfsregel, een mock-up, een beslissing?",
     ],
     context: "De backlog was al een maand niet verfijnd. Het team aanvaardde titels zonder inhoud, met het idee ze tijdens de sprint te verduidelijken. De antwoorden lieten op zich wachten.",
@@ -213,7 +214,7 @@ export default {
     title: "Niets beweegt: het team was elders",
     proves: [
       "2 van de 20 tickets afgerond (10%).",
-      "Elke status telt aan het einde evenveel tickets als bij binnenkomst, behalve ‘To Do’, dat van 13 naar 11 gaat.",
+      "De matrix: 18 van de 20 tickets staan op de diagonaal, met aan het einde dezelfde status als bij binnenkomst.",
       "Geen enkele toevoeging geregistreerd.",
     ],
     suggests: [
@@ -301,9 +302,9 @@ export default {
       "14 van de 22 geplande tickets waren bij de start al begonnen.",
       "12 van de 22 tickets afgerond (55%).",
       "6 tickets eindigen in ‘To Do’, zonder enige toevoeging.",
+      "De matrix: 10 van de 12 afgeronde tickets waren al begonnen; van de 8 die binnenkwamen in ‘To Do’ zijn er maar 2 afgerond.",
     ],
     suggests: [
-      "Het team maakte vooral het oude af; het nieuwe kwam weinig vooruit.",
       "De kans bestaat dat er in de volgende sprint opnieuw werk wordt doorgeschoven.",
     ],
     check: [
@@ -419,14 +420,14 @@ export default {
     proves: [
       "16 van de 21 tickets afgerond (76%).",
       "13 tickets komen al binnen in ‘In Test’ of ‘Waiting for acceptance’.",
-      "Slechts 7 tickets komen binnen in ‘To Do’: minstens 9 van de 16 afgeronde tickets waren dus al begonnen.",
+      "De matrix: 14 van de 16 afgeronde tickets waren al begonnen; van de 7 die binnenkwamen in ‘To Do’ zijn er maar 2 afgerond.",
     ],
     suggests: [
       "Het percentage meet vooral het einde van het werk uit de vorige sprint.",
     ],
     check: [
-      "De lijst van afgeronde tickets met hun status bij binnenkomst.",
-      "Het percentage berekend op alleen de tickets die in ‘To Do’ binnenkwamen.",
+      "Zaten deze tickets echt in de vorige sprint?",
+      "De datum waarop ze werden afgerond: in de eerste dagen?",
     ],
     context: "Veel tickets hadden het einde van de vorige sprint net gemist. Ze werden in twee dagen afgemaakt en hier meegeteld. Van de 7 nieuwe tickets haalden er maar 2 het einde.",
     questions: [
@@ -505,7 +506,7 @@ export default {
     hint: "Er is meer dan één probleem. Lees de kolommen een voor een en noteer bij elke kolom een vaststelling.",
     title: "Meerdere problemen tegelijk",
     proves: [
-      "Binnenkomst: 4 tickets komen binnen in ‘To Analyse’, en 4 eindigen in die status.",
+      "Binnenkomst: 4 tickets komen binnen in ‘To Analyse’, en 4 eindigen in die status. De matrix toont dat het dezelfde zijn.",
       "Herkomst: 9 toevoegingen op 29 tickets (31%). 6 toevoegingen zijn afgerond, tegenover 6 van de 20 geplande tickets.",
       "Einde: 8 van de 17 niet-afgeronde tickets eindigen in ‘In Test’.",
     ],
