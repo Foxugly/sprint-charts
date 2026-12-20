@@ -3,9 +3,9 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "sankey-png"
-version = "1.0.0"
-description = "Draw the Sankey diagram of a sprint as a PNG."
+name = "sprint-charts"
+version = "1.1.0"
+description = "Draw a sprint as a PNG: Sankey diagram or status matrix."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -13,7 +13,7 @@ requires-python = ">=3.12"
 dependencies = ["pillow>=10.1"]
 
 [project.scripts]
-sankey-png = "sankey_png:main"
+sprint-charts = "sprint_charts:main"
 
 [tool.setuptools]
-py-modules = ["sankey_png"]
+py-modules = ["sprint_charts"]

@@ -1,22 +1,33 @@
-# Sprint Sankey
+# Sprint charts
 
 [English](README.md) | [Français](README.fr.md) | **Nederlands**
 
-Twee hulpmiddelen om een sprint in een Sankey-diagram te lezen:
+Twee hulpmiddelen om een sprint in een grafiek te lezen:
 
-- **`sankey_png.py`**: een Python-module die het diagram van een sprint als PNG tekent;
-- **[`tutorial/`](tutorial/)**: 18 sprints om te diagnosticeren, voor scrum masters. Download een pdf
+- **`sprint_charts.py`**: een Python-module die een sprint als PNG tekent, als Sankey-diagram of als statusmatrix;
+- **[`tutorial/`](tutorial/)**: 18 sprints om te diagnosticeren aan de hand van hun Sankey-diagram, voor scrum masters. Download een pdf
   ([Nederlands](tutorial/sankey-tutorial.nl.pdf), [Engels](tutorial/sankey-tutorial.en.pdf),
   [Frans](tutorial/sankey-tutorial.fr.pdf)) of open `tutorial/index.nl.html` in een browser, offline.
 
-![Voorbeeld](examples/sprint.nl.png)
+Dezelfde gegevens geven beide grafieken:
+
+- **Sankey**: waar de tickets vandaan komen en waar ze eindigen.
+
+  ![Sankey-diagram](examples/sprint.nl.png)
+
+- **Matrix**: de status bij binnenkomst (rijen) tegenover de status aan het einde (kolommen). De omkaderde diagonaal
+  bevat de tickets die eindigen in de status waarin ze binnenkwamen: rood als dat geen afgeronde status is. Alle
+  andere cellen zijn groen, ook stappen terug in de workflow (links van de diagonaal). Hoe donkerder de cel, hoe
+  meer tickets.
+
+  ![Statusmatrix](examples/sprint.nl.matrix.png)
 
 ## Installatie
 
 Python 3.12 of nieuwer. De enige afhankelijkheid is Pillow.
 
 ```
-pip install git+https://github.com/Foxugly/sankey
+pip install git+https://github.com/Foxugly/sprint-charts
 ```
 
 ## Gebruik
@@ -24,13 +35,14 @@ pip install git+https://github.com/Foxugly/sankey
 Op de opdrachtregel:
 
 ```
-python -m sankey_png examples/sprint.nl.json -o sprint.png
+python -m sprint_charts examples/sprint.nl.json -o sprint.png
+python -m sprint_charts examples/sprint.nl.json -o matrix.png --chart matrix
 ```
 
 In Python:
 
 ```python
-from sankey_png import save_png
+from sprint_charts import save_png
 
 save_png(
     {
@@ -46,7 +58,7 @@ save_png(
 )
 ```
 
-`png_bytes(data)` geeft de PNG in het geheugen terug (HTTP-antwoord, PowerPoint) en `render(data)` de Pillow-afbeelding.
+Voeg `chart="matrix"` toe voor de matrix. `png_bytes(data)` geeft de PNG in het geheugen terug (HTTP-antwoord, PowerPoint) en `render(data)` de Pillow-afbeelding.
 
 ## Invoer
 
@@ -69,9 +81,11 @@ Een groep bevat de tickets met dezelfde vier antwoorden:
 | `outcome` | Hoe is het afgelopen? | `done`, `not_done`, `removed` |
 | `end` | Wat was de status aan het einde van de sprint? | een naam uit `statuses` |
 | `count` | Hoeveel tickets? | geheel getal ≥ 1; 1 indien afwezig |
+| `moved` | Dezelfde status aan het einde, maar tussendoor veranderd? (optioneel) | `true`, `false` (standaard) |
 
 - De status bij binnenkomst is die bij de start van de sprint voor een gepland ticket, en die op het moment van toevoegen voor een toegevoegd ticket.
 - `removed` (uit de sprint gehaald) wordt bij ‘Niet afgerond’ getekend.
+- `moved` is alleen zichtbaar in de matrix, als ‘terug’. Het heeft geen effect als `entry` en `end` verschillen.
 - Zonder `count` kunt u één regel per ticket geven: identieke regels worden opgeteld.
 - De totalen worden berekend; geef ze niet op.
 
@@ -82,18 +96,20 @@ Een groep bevat de tickets met dezelfde vier antwoorden:
 | `entry`, `origin`, `outcome`, `end` | Status bij binnenkomst, Herkomst, Resultaat, Status aan het einde |
 | `planned`, `added` | Gepland bij de start, Later toegevoegd |
 | `done`, `not_done` | Afgerond, Niet afgerond |
+| `total`, `moved` | Totaal, terug (matrix) |
 
 ## Opties
 
 | Python | Opdracht | Standaard | Effect |
 |---|---|---|---|
+| `chart` | `--chart` | `sankey` | Te tekenen grafiek: `sankey` of `matrix`. |
 | `width` | `--width` | 1040 | Breedte in punten; breder als de teksten niet passen. De hoogte is automatisch. |
 | `scale` | `--scale` | 2 | Pixels per punt: 1040 × 2 = 2080 pixels breed. |
 | `font` | `--font` | Segoe UI, anders DejaVu, Liberation of Arial | Pad naar een `.ttf`-bestand. |
 
 ## Volledig voorbeeld
 
-[`examples/sprint.nl.json`](examples/sprint.nl.json) beschrijft 20 tickets en geeft de afbeelding hierboven. De
+[`examples/sprint.nl.json`](examples/sprint.nl.json) beschrijft 20 tickets en geeft de afbeeldingen hierboven. De
 eerste groep leest u als: ‘8 tickets binnengekomen in To Do, gepland bij de start, afgerond, aan het einde in Done’.
 
 ## Fouten

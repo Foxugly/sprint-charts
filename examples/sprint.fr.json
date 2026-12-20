@@ -11,7 +11,8 @@
     {"entry": "To Do",       "origin": "planned", "outcome": "done",     "end": "Done",        "count": 8},
     {"entry": "In Progress", "origin": "planned", "outcome": "done",     "end": "Done",        "count": 2},
     {"entry": "To Do",       "origin": "planned", "outcome": "not_done", "end": "In Progress", "count": 3},
-    {"entry": "To Do",       "origin": "planned", "outcome": "removed",  "end": "To Do",       "count": 2},
+    {"entry": "To Do",       "origin": "planned", "outcome": "removed",  "end": "To Do",       "count": 1},
+    {"entry": "To Do",       "origin": "planned", "outcome": "removed",  "end": "To Do",       "count": 1, "moved": true},
     {"entry": "To Do",       "origin": "added",   "outcome": "done",     "end": "Done",        "count": 3},
     {"entry": "To Do",       "origin": "added",   "outcome": "not_done", "end": "In Test",     "count": 2}
   ]
