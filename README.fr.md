@@ -1,22 +1,33 @@
-# Sprint Sankey
+# Sprint charts
 
 [English](README.md) | **Français** | [Nederlands](README.nl.md)
 
-Deux outils pour lire un sprint dans un diagramme de Sankey :
+Deux outils pour lire un sprint dans un graphique :
 
-- **`sankey_png.py`** : un module Python qui dessine le diagramme d'un sprint en PNG ;
-- **[`tutorial/`](tutorial/)** : 18 sprints à diagnostiquer, pour les scrum masters. Téléchargez un PDF
+- **`sprint_charts.py`** : un module Python qui dessine un sprint en PNG, en diagramme de Sankey ou en matrice de statuts ;
+- **[`tutorial/`](tutorial/)** : 18 sprints à diagnostiquer d'après leur diagramme de Sankey, pour les scrum masters. Téléchargez un PDF
   ([français](tutorial/sankey-tutorial.fr.pdf), [anglais](tutorial/sankey-tutorial.en.pdf),
   [néerlandais](tutorial/sankey-tutorial.nl.pdf)) ou ouvrez `tutorial/index.fr.html` dans un navigateur, hors ligne.
 
-![Exemple](examples/sprint.fr.png)
+Les mêmes données donnent les deux graphiques :
+
+- **Sankey** : d'où viennent les tickets, et où ils finissent.
+
+  ![Diagramme de Sankey](examples/sprint.fr.png)
+
+- **Matrice** : le statut à l'entrée (lignes) face au statut à la fin (colonnes). La diagonale encadrée contient les
+  tickets qui finissent dans leur statut d'entrée : en rouge si ce n'est pas un statut terminé. Toutes les autres
+  cases sont vertes, y compris les retours en arrière dans le workflow (à gauche de la diagonale). Plus la case est
+  foncée, plus il y a de tickets.
+
+  ![Matrice de statuts](examples/sprint.fr.matrix.png)
 
 ## Installation
 
 Python 3.12 ou plus récent. La seule dépendance est Pillow.
 
 ```
-pip install git+https://github.com/Foxugly/sankey
+pip install git+https://github.com/Foxugly/sprint-charts
 ```
 
 ## Utilisation
@@ -24,13 +35,14 @@ pip install git+https://github.com/Foxugly/sankey
 En ligne de commande :
 
 ```
-python -m sankey_png examples/sprint.fr.json -o sprint.png
+python -m sprint_charts examples/sprint.fr.json -o sprint.png
+python -m sprint_charts examples/sprint.fr.json -o matrix.png --chart matrix
 ```
 
 En Python :
 
 ```python
-from sankey_png import save_png
+from sprint_charts import save_png
 
 save_png(
     {
@@ -46,7 +58,7 @@ save_png(
 )
 ```
 
-`png_bytes(data)` rend le PNG en mémoire (réponse HTTP, PowerPoint) et `render(data)` l'image Pillow.
+Ajoutez `chart="matrix"` pour la matrice. `png_bytes(data)` rend le PNG en mémoire (réponse HTTP, PowerPoint) et `render(data)` l'image Pillow.
 
 ## Données à fournir
 
@@ -69,9 +81,11 @@ Un groupe réunit les tickets qui ont les quatre mêmes réponses :
 | `outcome` | Comment a-t-il fini ? | `done`, `not_done`, `removed` |
 | `end` | Quel était son statut à la fin du sprint ? | un nom de `statuses` |
 | `count` | Combien de tickets ? | entier ≥ 1 ; 1 si absent |
+| `moved` | Même statut à la fin, mais a-t-il changé entre-temps ? (facultatif) | `true`, `false` (par défaut) |
 
 - Le statut d'entrée est pris au début du sprint pour un ticket prévu, au moment de l'ajout pour un ticket ajouté.
 - `removed` (retiré du sprint) est dessiné avec « Non terminés ».
+- `moved` n'apparaît que dans la matrice, sous « de retour ». Il est sans effet si `entry` et `end` diffèrent.
 - Sans `count`, on peut donner une ligne par ticket : les lignes identiques s'additionnent.
 - Les totaux sont calculés, il ne faut pas les fournir.
 
@@ -82,18 +96,20 @@ Un groupe réunit les tickets qui ont les quatre mêmes réponses :
 | `entry`, `origin`, `outcome`, `end` | Statut à l'entrée, Origine, Résultat, Statut à la fin |
 | `planned`, `added` | Prévus au début, Ajoutés en cours |
 | `done`, `not_done` | Terminés, Non terminés |
+| `total`, `moved` | Total, de retour (matrice) |
 
 ## Options
 
 | Python | Commande | Défaut | Effet |
 |---|---|---|---|
+| `chart` | `--chart` | `sankey` | Graphique à dessiner : `sankey` ou `matrix`. |
 | `width` | `--width` | 1040 | Largeur en points ; élargie si les textes ne tiennent pas. La hauteur est automatique. |
 | `scale` | `--scale` | 2 | Pixels par point : 1040 × 2 = 2080 pixels de large. |
 | `font` | `--font` | Segoe UI, sinon DejaVu, Liberation ou Arial | Chemin d'un fichier `.ttf`. |
 
 ## Exemple complet
 
-[`examples/sprint.fr.json`](examples/sprint.fr.json) décrit 20 tickets et donne l'image ci-dessus. Son premier
+[`examples/sprint.fr.json`](examples/sprint.fr.json) décrit 20 tickets et donne les images ci-dessus. Son premier
 groupe se lit : « 8 tickets entrés en To Do, prévus au début, terminés, en Done à la fin ».
 
 ## Erreurs

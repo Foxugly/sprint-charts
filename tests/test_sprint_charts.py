@@ -8,13 +8,13 @@ from pathlib import Path
 
 from PIL import Image
 
-from sankey_png import COLORS, LABELS, count_flows, main, png_bytes, render
+from sprint_charts import COLORS, LABELS, count_flows, count_moves, main, png_bytes, render
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 EXAMPLE = EXAMPLES / "sprint.en.json"
 
 
-class SankeyPngTests(unittest.TestCase):
+class SprintChartsTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
 
@@ -26,6 +26,23 @@ class SankeyPngTests(unittest.TestCase):
         for column in range(3):
             self.assertEqual(sum(count for key, count in flows.items() if key[0] == column), 20)
 
+    def test_moves_by_entry_and_end_status(self):
+        moves = count_moves(self.data)
+        self.assertEqual(moves[("To Do", "Done")], (11, 0))
+        self.assertEqual(moves[("To Do", "To Do")], (2, 1))
+        self.assertEqual(sum(count for count, _ in moves.values()), 20)
+        self.data["groups"][0]["moved"] = True  # no effect: the statuses differ
+        self.assertEqual(count_moves(self.data), moves)
+
+    def test_matrix(self):
+        matrix = png_bytes(self.data, scale=1, chart="matrix")
+        self.assertEqual(Image.open(io.BytesIO(matrix)).width, 1040)
+        for group in self.data["groups"]:
+            group.pop("moved", None)
+        self.assertNotEqual(png_bytes(self.data, scale=1, chart="matrix"), matrix)
+        with self.assertRaisesRegex(ValueError, "chart: 'pie' is unknown"):
+            render(self.data, chart="pie")
+
     def test_one_line_per_issue_gives_the_same_image(self):
         issues = copy.deepcopy(self.data)
         issues["groups"] = [
@@ -33,7 +50,8 @@ class SankeyPngTests(unittest.TestCase):
             for group in self.data["groups"]
             for _ in range(group["count"])
         ]
-        self.assertEqual(png_bytes(issues, scale=1), png_bytes(self.data, scale=1))
+        for chart in ("sankey", "matrix"):
+            self.assertEqual(png_bytes(issues, scale=1, chart=chart), png_bytes(self.data, scale=1, chart=chart))
 
     def test_png_size_and_colours(self):
         image = Image.open(io.BytesIO(png_bytes(self.data)))
@@ -48,7 +66,8 @@ class SankeyPngTests(unittest.TestCase):
             "statuses": {name: "in_progress"},
             "groups": [{"entry": name, "origin": "added", "outcome": "not_done", "end": name}],
         }
-        self.assertGreater(render(data, width=300, scale=1).width, 1000)
+        for chart in ("sankey", "matrix"):
+            self.assertGreater(render(data, width=300, scale=1, chart=chart).width, 1000)
 
     def test_languages(self):
         images = set()
@@ -74,6 +93,7 @@ class SankeyPngTests(unittest.TestCase):
             ("origin", "late", "item 1: origin 'late' is unknown"),
             ("count", 0, "item 1: count must be"),
             ("count", True, "item 1: count must be"),
+            ("moved", 1, "item 1: moved must be"),
             ("cuont", 2, "item 1: unknown field"),
         ):
             data = copy.deepcopy(self.data)
@@ -90,6 +110,11 @@ class SankeyPngTests(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(main([str(EXAMPLE), "-o", str(target), "--scale", "1"]), 0)
             self.assertTrue(target.exists())
+            source = Path(folder) / "sprint.json"
+            source.write_text(EXAMPLE.read_text(encoding="utf-8"), encoding="utf-8")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main([str(source), "--chart", "matrix", "--scale", "1"]), 0)
+            self.assertTrue((Path(folder) / "sprint.matrix.png").exists())
             bad = Path(folder) / "bad.json"
             bad.write_text("{", encoding="utf-8")
             with redirect_stderr(io.StringIO()) as errors:

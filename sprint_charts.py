@@ -1,12 +1,14 @@
 """
-Draw the Sankey diagram of a sprint as a PNG. Needs Pillow only.
+Draw a sprint as a PNG, as a Sankey diagram or as a status matrix. Needs Pillow only.
 
-    from sankey_png import save_png
+    from sprint_charts import save_png
     save_png(data, "sprint.png")
+    save_png(data, "matrix.png", chart="matrix")
 
 or, from the command line:
 
-    python -m sankey_png data.json -o sprint.png
+    python -m sprint_charts data.json -o sprint.png
+    python -m sprint_charts data.json -o matrix.png --chart matrix
 
 The input is described, with an example, in README.md.
 """
@@ -19,6 +21,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+CHARTS = ("sankey", "matrix")
 ORIGINS = ("planned", "added")
 # Issues removed from the sprint were not completed either: they share the "not_done" node.
 OUTCOMES = {"done": "done", "not_done": "not_done", "removed": "not_done"}
@@ -42,6 +45,8 @@ LABELS = {
         "added": "Added during sprint",
         "done": "Completed",
         "not_done": "Not completed",
+        "total": "Total",
+        "moved": "came back",
     },
     "fr": {
         "entry": "Statut à l'entrée",
@@ -52,6 +57,8 @@ LABELS = {
         "added": "Ajoutés en cours",
         "done": "Terminés",
         "not_done": "Non terminés",
+        "total": "Total",
+        "moved": "de retour",
     },
     "nl": {
         "entry": "Status bij binnenkomst",
@@ -62,6 +69,8 @@ LABELS = {
         "added": "Later toegevoegd",
         "done": "Afgerond",
         "not_done": "Niet afgerond",
+        "total": "Totaal",
+        "moved": "terug",
     },
 }
 COLUMNS = ("entry", "origin", "outcome", "end")
@@ -77,6 +86,12 @@ FONT_SIZE = 15
 TITLE_SIZE = 20
 RIBBON_ALPHA = 115
 SUPERSAMPLING = 2
+# Matrix
+CELL_HEIGHT = 46
+CELL_PADDING = 14
+SMALL_SIZE = 12
+STILL, CHANGED = "#c8475a", "#2e9d5b"  # same status and not done, any other cell
+GRID, TOTAL_FILL = "#dee2e6", "#f8f9fa"
 BACKGROUND, INK, MUTED = "#ffffff", "#212529", "#6c757d"
 FONTS = {
     False: ("segoeui.ttf", "DejaVuSans.ttf", "LiberationSans-Regular.ttf", "Arial.ttf"),
@@ -108,7 +123,7 @@ def check(data: dict) -> None:
         where = f"groups, item {number}"
         if not isinstance(group, dict):
             raise ValueError(f"{where}: an object is expected")
-        unknown = set(group) - {*allowed, "count"}
+        unknown = set(group) - {*allowed, "count", "moved"}
         if unknown:
             raise ValueError(f"{where}: unknown field(s): {', '.join(sorted(unknown))}")
         for field, values in allowed.items():
@@ -119,6 +134,8 @@ def check(data: dict) -> None:
         count = group.get("count", 1)
         if type(count) is not int or count < 1:
             raise ValueError(f"{where}: count must be a whole number of at least 1, not {count!r}")
+        if type(group.get("moved", False)) is not bool:
+            raise ValueError(f"{where}: moved must be true or false, not {group['moved']!r}")
 
 
 def count_flows(data: dict) -> dict[tuple[int, str, str], int]:
@@ -137,15 +154,38 @@ def count_flows(data: dict) -> dict[tuple[int, str, str], int]:
     return dict(sorted(flows.items(), key=lambda f: (f[0][0], ranks[f[0][0]][f[0][1]], ranks[f[0][0] + 1][f[0][2]])))
 
 
-def render(data: dict, width: int = 1040, scale: int = 2, font: str | None = None) -> Image.Image:
+def count_moves(data: dict) -> dict[tuple[str, str], tuple[int, int]]:
     """
-    The diagram as a Pillow image, `width * scale` pixels wide (wider if the labels need it); the
-    height follows from the number of statuses. `font` is the path of a .ttf file to use.
+    Per (entry status, end status): the issues, and how many of them changed status and came back.
+    The second number is always 0 when the two statuses differ.
+    """
+    moves: dict[tuple[str, str], tuple[int, int]] = {}
+    for group in data["groups"]:
+        key, count = (group["entry"], group["end"]), group.get("count", 1)
+        issues, back = moves.get(key, (0, 0))
+        came_back = group.get("moved", False) and group["entry"] == group["end"]
+        moves[key] = (issues + count, back + (count if came_back else 0))
+    return moves
+
+
+def render(
+    data: dict, width: int = 1040, scale: int = 2, font: str | None = None, chart: str = "sankey"
+) -> Image.Image:
+    """
+    The chart ("sankey" or "matrix") as a Pillow image, `width * scale` pixels wide (wider if the
+    labels need it); the height follows from the number of statuses. `font` is the path of a .ttf
+    file to use.
     """
     check(data)
+    if chart not in CHARTS:
+        raise ValueError(f"chart: {chart!r} is unknown, expected one of {', '.join(CHARTS)}")
     if width < 1 or scale < 1:
         raise ValueError("width and scale must be at least 1")
     labels = LABELS[data.get("language", "en")] | (data.get("labels") or {})
+    return (_sankey if chart == "sankey" else _matrix)(data, labels, width, scale, font)
+
+
+def _sankey(data: dict, labels: dict[str, str], width: int, scale: int, font: str | None) -> Image.Image:
     flows = count_flows(data)
     total = sum(group.get("count", 1) for group in data["groups"])
     unit = scale * SUPERSAMPLING
@@ -236,6 +276,93 @@ def render(data: dict, width: int = 1040, scale: int = 2, font: str | None = Non
     return image.resize((round(width * scale), round(height * scale)), Image.Resampling.LANCZOS)
 
 
+def _matrix(data: dict, labels: dict[str, str], width: int, scale: int, font: str | None) -> Image.Image:
+    """Entry statuses in rows, end statuses in columns, both in workflow order, with totals."""
+    moves = count_moves(data)
+    statuses = [name for name in data["statuses"] if any(name in key for key in moves)]
+    unit = scale * SUPERSAMPLING
+    text_font, bold_font = _font(FONT_SIZE * unit, False, font), _font(FONT_SIZE * unit, True, font)
+    small_font, title_font = _font(SMALL_SIZE * unit, False, font), _font(TITLE_SIZE * unit, True, font)
+
+    def back_text(back):
+        return f"{back} {labels['moved']}"
+
+    # Horizontal layout: the status columns share the width equally, the total keeps its own.
+    def room(texts):
+        return max(text_font.getlength(text) / unit for text, text_font in texts) + 2 * CELL_PADDING
+
+    title = data.get("title") or ""
+    first = room([(labels["entry"], bold_font)] + [(name, text_font) for name in statuses])
+    last = room([(labels["total"], bold_font), ("0000", bold_font)])
+    cell = room(
+        [(name, text_font) for name in statuses]
+        + [(back_text(back), small_font) for _, back in moves.values() if back]
+        + [("0000", bold_font)]
+    )
+    cell = max(cell, room([(labels["end"], bold_font)]) / len(statuses))
+    needed = max(first + cell * len(statuses) + last + 2 * MARGIN, title_font.getlength(title) / unit + 2 * MARGIN)
+    width = max(width, round(needed + 0.5))
+    cell = (width - 2 * MARGIN - first - last) / len(statuses)
+    xs = [MARGIN, MARGIN + first] + [MARGIN + first + cell * (rank + 1) for rank in range(len(statuses))]
+    xs.append(width - MARGIN)
+
+    top = MARGIN + (TITLE_SIZE + 22 if title else 0)
+    body = top + FONT_SIZE + 16
+    ys = [body + CELL_HEIGHT * rank for rank in range(len(statuses) + 3)]
+    height = ys[-1] + MARGIN
+
+    image = Image.new("RGB", (round(width * unit), round(height * unit)), BACKGROUND)
+    draw = ImageDraw.Draw(image)
+
+    def box(row, column):
+        return [round(value * unit) for value in (xs[column], ys[row], xs[column + 1], ys[row + 1])]
+
+    def write(row, column, text, text_font=text_font, fill=INK, shift=0):
+        x0, y0, x1, y1 = box(row, column)
+        x, anchor = (x0 + CELL_PADDING * unit, "lm") if column == 0 else ((x0 + x1) / 2, "mm")
+        draw.text((x, (y0 + y1) / 2 + shift * unit), text, font=text_font, fill=fill, anchor=anchor)
+
+    if title:
+        draw.text((MARGIN * unit, MARGIN * unit), title, font=title_font, fill=INK)
+    centre = (xs[1] + xs[-2]) / 2
+    draw.text((centre * unit, top * unit), labels["end"], font=bold_font, fill=MUTED, anchor="ma")
+
+    total_row = total_column = len(statuses) + 1
+    for rank in range(total_row + 1):
+        draw.rectangle(box(rank, total_column), fill=TOTAL_FILL)
+        draw.rectangle(box(total_row, rank), fill=TOTAL_FILL)
+    write(0, 0, labels["entry"], bold_font, MUTED)
+    write(0, total_column, labels["total"], bold_font)
+    write(total_row, 0, labels["total"], bold_font)
+    largest = max(count for count, _ in moves.values())
+    for row, entry in enumerate(statuses, 1):
+        write(row, 0, entry)
+        write(0, row, entry)
+        write(row, total_column, str(sum(count for key, (count, _) in moves.items() if key[0] == entry)), bold_font)
+        write(total_row, row, str(sum(count for key, (count, _) in moves.items() if key[1] == entry)), bold_font)
+        for column, end in enumerate(statuses, 1):
+            count, back = moves.get((entry, end), (0, 0))
+            if not count:
+                write(row, column, "·", fill=MUTED)
+                continue
+            colour = STILL if entry == end and data["statuses"][entry] != "done" else CHANGED
+            strength = 0.15 + 0.6 * count / largest
+            draw.rectangle(box(row, column), fill=_blend(BACKGROUND, colour, strength))
+            write(row, column, str(count), bold_font, shift=-8 if back else 0)
+            if back:
+                write(row, column, back_text(back), small_font, shift=10)
+    write(total_row, total_column, str(sum(count for count, _ in moves.values())), bold_font)
+
+    for x in xs:
+        draw.line([round(x * unit), ys[0] * unit, round(x * unit), ys[-1] * unit], fill=GRID, width=unit)
+    for y in ys:
+        draw.line([xs[0] * unit, y * unit, round(xs[-1] * unit), y * unit], fill=GRID, width=unit)
+    # The diagonal: the issues that end in the status in which they entered.
+    for rank in range(1, total_row):
+        draw.rectangle(box(rank, rank), outline=STILL, width=2 * unit)
+    return image.resize((round(width * scale), round(height * scale)), Image.Resampling.LANCZOS)
+
+
 def png_bytes(data: dict, **options) -> bytes:
     """The PNG in memory, for an HTTP response or a PowerPoint slide. Options: see `render`."""
     buffer = io.BytesIO()
@@ -248,6 +375,11 @@ def save_png(data: dict, path: str | Path, **options) -> Path:
     path = Path(path)
     path.write_bytes(png_bytes(data, **options))
     return path
+
+
+def _blend(background: str, colour: str, strength: float) -> tuple[int, ...]:
+    pairs = zip(bytes.fromhex(background[1:]), bytes.fromhex(colour[1:]))
+    return tuple(round(back + (front - back) * strength) for back, front in pairs)
 
 
 def _font(size: int, bold: bool, path: str | None):
@@ -280,21 +412,24 @@ def _draw_ribbon(image: Image.Image, xs: list[int], ys: list[float], colors: tup
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Draw the Sankey diagram of a sprint as a PNG.")
+    parser = argparse.ArgumentParser(description="Draw a sprint as a PNG: Sankey diagram or status matrix.")
     parser.add_argument("data", help="JSON file (see README.md)")
-    parser.add_argument("-o", "--output", help="PNG to write (default: the JSON file's name, in .png)")
+    parser.add_argument("-o", "--output", help="PNG to write (default: the JSON file's name, in .png or .matrix.png)")
+    parser.add_argument("--chart", choices=CHARTS, default="sankey", help="chart to draw (default: sankey)")
     parser.add_argument("--width", type=int, default=1040, help="width in points (default: 1040)")
     parser.add_argument("--scale", type=int, default=2, help="pixels per point (default: 2)")
     parser.add_argument("--font", help="path of a .ttf font")
     args = parser.parse_args(argv)
+    suffix = ".png" if args.chart == "sankey" else f".{args.chart}.png"
     try:
         data = json.loads(Path(args.data).read_text(encoding="utf-8-sig"))
         path = save_png(
             data,
-            args.output or Path(args.data).with_suffix(".png"),
+            args.output or Path(args.data).with_suffix(suffix),
             width=args.width,
             scale=args.scale,
             font=args.font,
+            chart=args.chart,
         )
     except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
