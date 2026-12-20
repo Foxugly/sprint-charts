@@ -110,6 +110,33 @@ A group holds the tickets that share the same four answers:
 [`examples/sprint.en.json`](examples/sprint.en.json) describes 20 tickets and gives the images above. Its
 first group reads: “8 tickets that entered in To Do, planned at the start, completed, in Done at the end”.
 
+## Reading a sprint from Jira
+
+[`examples/jira_sprint.py`](examples/jira_sprint.py) is an example that reads a sprint from Jira and writes the JSON
+file. It only reads, and needs nothing but Python. 42 is the sprint id:
+
+```
+export JIRA_TOKEN=...
+export JIRA_EMAIL=me@example.com
+python examples/jira_sprint.py https://example.atlassian.net 42 -o sprint.json
+python -m sprint_charts sprint.json --chart matrix
+```
+
+- **Jira Cloud**: an API token in `JIRA_TOKEN` and your e-mail address in `JIRA_EMAIL`.
+- **Jira Data Center**: a personal access token in `JIRA_TOKEN`, without `JIRA_EMAIL`.
+
+The JQL selects the candidate tickets; the history of each ticket then tells whether it was in the sprint, since
+when, and with which status. By default it is `sprint = 42`, without sub-tasks. **That JQL does not find the tickets
+removed from the sprint**: give a wider one to get them too.
+
+```
+--jql "project = ABC AND updated >= 2026-12-01 AND issuetype in standardIssueTypes()"
+```
+
+- A ticket is completed if its status at the end of the sprint is in Jira's “Done” category. Jira's sprint report
+  looks at the last column of the board instead, so the two can differ.
+- Tickets already done when they entered the sprint are left out.
+
 ## Errors
 
 Invalid data raises `ValueError` naming the faulty group, and no file is written:

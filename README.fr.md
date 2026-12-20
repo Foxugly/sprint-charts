@@ -112,6 +112,33 @@ Un groupe réunit les tickets qui ont les quatre mêmes réponses :
 [`examples/sprint.fr.json`](examples/sprint.fr.json) décrit 20 tickets et donne les images ci-dessus. Son premier
 groupe se lit : « 8 tickets entrés en To Do, prévus au début, terminés, en Done à la fin ».
 
+## Lire un sprint dans Jira
+
+[`examples/jira_sprint.py`](examples/jira_sprint.py) est un exemple qui lit un sprint dans Jira et écrit le fichier
+JSON. Il ne fait que lire, et ne demande rien d'autre que Python. 42 est l'identifiant du sprint :
+
+```
+export JIRA_TOKEN=...
+export JIRA_EMAIL=me@example.com
+python examples/jira_sprint.py https://example.atlassian.net 42 -o sprint.json
+python -m sprint_charts sprint.json --chart matrix
+```
+
+- **Jira Cloud** : un jeton d'API dans `JIRA_TOKEN` et votre adresse e-mail dans `JIRA_EMAIL`.
+- **Jira Data Center** : un jeton d'accès personnel dans `JIRA_TOKEN`, sans `JIRA_EMAIL`.
+
+La JQL choisit les tickets candidats ; l'historique de chaque ticket dit ensuite s'il était dans le sprint, depuis
+quand, et avec quel statut. Par défaut, c'est `sprint = 42`, sans les sous-tâches. **Cette JQL ne trouve pas les
+tickets retirés du sprint** : donnez-en une plus large pour les avoir aussi.
+
+```
+--jql "project = ABC AND updated >= 2026-12-01 AND issuetype in standardIssueTypes()"
+```
+
+- Un ticket est terminé si son statut à la fin du sprint est dans la catégorie « Done » de Jira. Le rapport de sprint
+  de Jira regarde plutôt la dernière colonne du tableau : les deux peuvent donc différer.
+- Les tickets déjà terminés en entrant dans le sprint sont laissés de côté.
+
 ## Erreurs
 
 Une donnée invalide lève `ValueError` en nommant le groupe fautif, et aucun fichier n'est écrit :
