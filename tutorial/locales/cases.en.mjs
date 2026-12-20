@@ -186,12 +186,13 @@ export default {
       "14 of the 24 planned tickets enter in “To Analyse”.",
       "7 tickets end in “To Analyse”.",
       "11 tickets completed out of 24 (46%), without any addition.",
+      "The matrix: 9 of the 10 tickets that entered in “To Do” are completed, against 2 of the 14 that entered in “To Analyse”.",
     ],
     suggests: [
-      "The ready tickets get completed, the others rarely. Confirming it takes the list of tickets: the diagram mixes the two in the middle.",
+      "Preparation makes the difference: the ready tickets get completed, the others rarely.",
     ],
     check: [
-      "The starting status of the completed tickets.",
+      "Were the two groups comparable, in size and in difficulty?",
       "What is missing: a business rule, a mock-up, a decision?",
     ],
     context: "The backlog had not been refined for a month. The team accepted titles without content, expecting to clarify them during the sprint. The answers were slow to come.",
@@ -213,7 +214,7 @@ export default {
     title: "Nothing moves: the team was elsewhere",
     proves: [
       "2 tickets completed out of 20 (10%).",
-      "Every status has the same count at the end as on entry, except “To Do”, which goes from 13 to 11.",
+      "The matrix: 18 of the 20 tickets are on the diagonal, with the same status at the end as on entry.",
       "No addition recorded.",
     ],
     suggests: [
@@ -301,9 +302,9 @@ export default {
       "14 of the 22 planned tickets were already started at the beginning.",
       "12 tickets completed out of 22 (55%).",
       "6 tickets end in “To Do”, without any addition.",
+      "The matrix: 10 of the 12 completed tickets had already been started; of the 8 that entered in “To Do”, only 2 are completed.",
     ],
     suggests: [
-      "The team mostly finished the old work; the new work moved little.",
       "The carry-over may well happen again in the next sprint.",
     ],
     check: [
@@ -419,14 +420,14 @@ export default {
     proves: [
       "16 tickets completed out of 21 (76%).",
       "13 tickets enter already in “In Test” or “Waiting for acceptance”.",
-      "Only 7 tickets enter in “To Do”: at least 9 of the 16 completed tickets had therefore already been started.",
+      "The matrix: 14 of the 16 completed tickets had already been started; of the 7 that entered in “To Do”, only 2 are completed.",
     ],
     suggests: [
       "The rate mostly measures the end of the previous sprint's work.",
     ],
     check: [
-      "The list of completed tickets with their entry status.",
-      "The rate calculated only on the tickets that entered in “To Do”.",
+      "Were these tickets really in the previous sprint?",
+      "The date on which they were completed: in the first days?",
     ],
     context: "Many tickets had narrowly missed the end of the previous sprint. They were finished in two days and counted here. Of the 7 new tickets, only 2 reached the end.",
     questions: [
@@ -505,7 +506,7 @@ export default {
     hint: "There is more than one problem. Read the columns one after the other and note one finding for each.",
     title: "Several problems at once",
     proves: [
-      "Entry: 4 tickets arrive in “To Analyse”, and 4 end in that status.",
+      "Entry: 4 tickets arrive in “To Analyse”, and 4 end in that status. The matrix shows that they are the same ones.",
       "Origin: 9 additions out of 29 tickets (31%). 6 additions are completed, against 6 of the 20 planned tickets.",
       "End: 8 of the 17 tickets not completed end in “In Test”.",
     ],

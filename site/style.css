@@ -1,0 +1,14 @@
+body { background: #f4f6f9; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; background: #fff; padding: .5rem; }
+.lead { max-width: 46rem; }
+pre { background: #212529; color: #f8f9fa; border-radius: .375rem; padding: .9rem 1rem; overflow-x: auto; }
+pre code { color: inherit; }
+.doc img { max-width: 100%; height: auto; border: 1px solid #dee2e6; border-radius: .375rem; background: #fff; }
+.doc h2 { margin-top: 2.2rem; padding-top: 1.2rem; border-top: 1px solid #dee2e6; font-size: 1.5rem; }
+.doc h3 { margin-top: 1.6rem; font-size: 1.15rem; }
+.doc h2, .doc h3 { scroll-margin-top: 1rem; }
+.doc table { display: block; overflow-x: auto; margin-bottom: 1rem; }
+.doc th, .doc td { border: 1px solid #dee2e6; padding: .4rem .6rem; vertical-align: top; }
+.doc th { background: #f8f9fa; }
+@media (min-width: 992px) { .toc { position: sticky; top: 1rem; } }

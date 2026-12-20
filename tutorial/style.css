@@ -7,6 +7,15 @@ body { background: #f4f6f9; }
 .sankey .heading { font-size: 15px; fill: #5c636a; }
 .sankey path { opacity: .45; }
 .sankey path:hover { opacity: .75; }
+.matrix { width: 100%; margin-top: 1rem; text-align: center; border-collapse: collapse; }
+.matrix caption { caption-side: top; padding: 0 0 .25rem; color: #5c636a; font-size: 15px; }
+.matrix th, .matrix td { border: 1px solid #dee2e6; padding: .3rem .5rem; }
+.matrix thead th { color: #5c636a; }
+.matrix .status { color: #212529; font-weight: 400; }
+.matrix tbody th { text-align: left; white-space: nowrap; }
+.matrix td { font-weight: 600; }
+.matrix .diagonal { box-shadow: inset 0 0 0 2px #c8475a; }
+.matrix .total { background: #f8f9fa; color: #212529; }
 #tip { position: fixed; z-index: 2000; pointer-events: none; max-width: 280px; }
 .solution { scroll-margin-top: 1rem; }
 .solution li { margin-bottom: .3rem; }
@@ -30,9 +39,13 @@ body { background: #f4f6f9; }
   .card { border: 0 !important; box-shadow: none !important; margin: 0 !important; }
   .card-body { padding: 0 !important; }
   .sankey { overflow: visible; }
-  .sankey svg { min-width: 0; max-height: 115mm; }
-  #intro .sankey svg { max-height: 68mm; }
-  #intro { font-size: 9.5pt; }
+  .sankey svg { min-width: 0; max-height: 78mm; }
+  #intro .sankey svg { max-height: 48mm; }
+  #intro { font-size: 8.5pt; }
+  #intro h2 { font-size: 11pt; margin: .5rem 0 .25rem !important; }
+  .matrix { margin-top: .5rem; font-size: 8.5pt; }
+  .matrix caption { font-size: 9pt; }
+  .matrix th, .matrix td { padding: .05rem .4rem; }
   .card .row { display: flex !important; }
   .card .row > * { width: 50% !important; flex: 0 0 50%; }
   .write-line { border-bottom: 1px solid #adb5bd; height: 9mm; }

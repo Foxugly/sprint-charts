@@ -5,7 +5,7 @@
 Two tools to read a sprint in a chart:
 
 - **`sprint_charts.py`**: a Python module that draws a sprint as a PNG, as a Sankey diagram or as a status matrix;
-- **[`tutorial/`](tutorial/)**: 18 sprints to diagnose from their Sankey diagram, for scrum masters. Download a PDF
+- **[`tutorial/`](tutorial/)**: 18 sprints to diagnose from both charts, for scrum masters. Download a PDF
   ([English](tutorial/sankey-tutorial.en.pdf), [French](tutorial/sankey-tutorial.fr.pdf),
   [Dutch](tutorial/sankey-tutorial.nl.pdf)) or open `tutorial/index.html` in a browser, offline.
 
@@ -152,6 +152,7 @@ pip install -e .
 python -m unittest discover tests
 node tutorial/build.mjs      # checks the cases and their translations, rebuilds the three pages
 bash tutorial/build.sh       # same, plus the PDFs (Windows: Git Bash and Edge)
+(cd site && npm ci && npm run build)   # the website, in _site/
 ```
 
 The cases are in `tutorial/cases.mjs` and their texts in `tutorial/locales/`. Do not edit the `index*.html`
